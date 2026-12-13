@@ -1,120 +1,72 @@
-# Local AI Playground with Ollama 🚀
+**English** | [Bahasa Indonesia](README.id.md)
 
-Proyek ini adalah ruang eksperimen kecerdasan buatan lokal menggunakan **Ollama** dan **Python**. Di dalam proyek ini terdapat beberapa asisten AI kustom yang dibangun menggunakan `Modelfile` serta skrip integrasi Python untuk memanfaatkan fitur canggih seperti pengenalan gambar (Multimodal) dan pemanggilan fungsi lokal (Function Calling/Tooling).
+# Local AI Playground with Ollama
 
----
+A small experiment project for running language models locally with [Ollama](https://ollama.com) and Python. It defines three custom assistants through Ollama `Modelfile`s (each with its own system prompt) and three short Python scripts that talk to them: a plain text chat, an image description example (multimodal input), and a tool-calling example that lets a model read the PC's CPU, RAM, and disk usage.
 
-## 🛠️ Fitur & Model AI Kustom
+Everything runs on the local machine through the Ollama server. No cloud API or API key is used.
 
-Proyek ini mendefinisikan tiga model AI kustom yang berjalan secara lokal:
+## Custom models
 
-1. **DIMMAI (`dimmai:v1`)**  
-   * **Base Model**: `gemma3:4b`  
-   * **Deskripsi**: "Wajah digital" dari Dimas Brotowali Hidayatullah (`dimxdev`). AI ini bertindak sebagai asisten pribadi yang mengetahui seluruh portofolio, perjalanan karir, keahlian, dan kepribadian Dimas, serta menjawab pertanyaan pengguna dengan gaya yang hangat seperti sahabat dekat.
-   * **File Konfigurasi**: `Modelfile`
+| Model | Base model | Defined in | Purpose |
+|-------|------------|------------|---------|
+| `dimmai:v1` | `gemma3:4b` | `Modelfile` | A personal assistant that represents the repository owner. The system prompt holds a profile of the owner (identity, background, tech stack, timeline, projects) and instructions for how to answer. Sampling parameters: temperature 0.72, top_p 0.92, top_k 50, repeat_penalty 1.05, num_ctx 4096. |
+| `dimgambarai:v3` | `gemma3:4b` | `Modelfile2` | An image-reading assistant. Its prompt tells it to describe what it sees, comment on the artistic value, and say so when an image is unclear. |
+| `pcmonitorai:v1` | `qwen3.5:2b` | `PCMonitorModelFile` | A PC health checker that is told to answer only when a system tool was used. Temperature 0.2. |
 
-2. **DimGambarAI (`dimgambarai:v3`)**  
-   * **Base Model**: `gemma3:4b`  
-   * **Deskripsi**: Asisten AI pelukis yang handal dalam membaca dan mendeskripsikan nilai seni dari sebuah gambar/foto.
-   * **File Konfigurasi**: `Modelfile2`
+## Scripts
 
-3. **PCMonitorAI (`pcmonitorai:v1`)**  
-   * **Base Model**: `qwen3.5:2b`  
-   * **Deskripsi**: AI auditor & health checker PC yang terintegrasi dengan utilitas sistem lokal menggunakan *Function Calling* (Tooling).
-   * **File Konfigurasi**: `PCMonitorModelFile`
+- `chat.py`: sends one fixed text message to `dimgambarai:v3` and prints the reply. Edit the message and model name in the file to chat with another model.
+- `main.py`: asks for an image file name or path, sends it to `dimgambarai:v3` with the question "Ini gambar apa ya?" (What is this picture?), and prints the description.
+- `tooling.py`: defines a Python function `ambil_status_simpel` that uses `psutil` to read CPU, RAM, and disk usage percentages. It passes the function as a tool to `pcmonitorai:v1`. When the model asks for the tool, the script runs it, sends the result back as a tool message, and prints the model's final answer. If the model does not call the tool, the script prints its direct answer and labels it as non-tooling.
 
----
+## Project structure
 
-## 📂 Struktur Proyek
-
-* `Modelfile` — Konfigurasi system prompt dan parameter untuk model **DIMMAI**.
-* `Modelfile2` — Konfigurasi system prompt untuk model **DimGambarAI**.
-* `PCMonitorModelFile` — Konfigurasi system prompt untuk model **PCMonitorAI**.
-* `main.py` — Skrip Python untuk berinteraksi dengan **DimGambarAI** menggunakan input gambar lokal.
-* `chat.py` — Skrip Python sederhana untuk melakukan percakapan teks dengan model AI.
-* `tooling.py` — Skrip Python untuk menjalankan **PCMonitorAI** yang menggunakan modul `psutil` sebagai tool sistem eksternal untuk melacak CPU, RAM, dan kapasitas Disk.
-* `requirements.txt` — Daftar pustaka (library) Python yang dibutuhkan.
-* `.gitignore` — Konfigurasi untuk mengecualikan virtual environment dan file sampah sistem agar tidak ter-push ke git.
-
----
-
-## 🚀 Panduan Setup & Instalasi
-
-Ikuti langkah-langkah di bawah ini untuk menjalankan proyek ini di komputer lokal Anda:
-
-### 1. Prasyarat (Prerequisites)
-* **Ollama**: Pastikan Ollama sudah terinstal dan berjalan di PC Anda. Unduh di [ollama.com](https://ollama.com).
-* **Python**: Menggunakan versi Python 3.10 ke atas.
-
-### 2. Download Base Model
-Buka terminal/command prompt, jalankan perintah berikut untuk mengunduh base model yang digunakan:
-```bash
-ollama pull gemma3:4b
-ollama pull qwen3.5:2b
+```
+Modelfile              DIMMAI assistant
+Modelfile2             DimGambarAI image assistant
+PCMonitorModelFile     PCMonitorAI tooling assistant
+chat.py                text chat example
+main.py                image description example
+tooling.py             function-calling example with psutil
+requirements.txt       ollama, psutil
 ```
 
-### 3. Build Model Kustom
-Lakukan pembuatan (build) model kustom dari setiap konfigurasi `Modelfile` yang tersedia:
-```bash
-# Build model DIMMAI
-ollama create dimmai:v1 -f Modelfile
+## Getting started
 
-# Build model DimGambarAI
-ollama create dimgambarai:v3 -f Modelfile2
+Prerequisites: Ollama installed and running, and Python 3.10 or newer.
 
-# Build model PCMonitorAI
-ollama create pcmonitorai:v1 -f PCMonitorModelFile
-```
+1. Download the base models:
 
-### 4. Setup Python Environment
-Buat dan aktifkan Python virtual environment, lalu instal semua dependencies:
+   ```bash
+   ollama pull gemma3:4b
+   ollama pull qwen3.5:2b
+   ```
 
-```bash
-# Membuat virtual environment
-python -m venv venv
+2. Build the custom models:
 
-# Mengaktifkan virtual environment
-# Di Windows (PowerShell):
-.\venv\Scripts\activate
-# Di Windows (CMD):
-.\venv\Scripts\activate.bat
-# Di Linux / macOS:
-source venv/bin/activate
+   ```bash
+   ollama create dimmai:v1 -f Modelfile
+   ollama create dimgambarai:v3 -f Modelfile2
+   ollama create pcmonitorai:v1 -f PCMonitorModelFile
+   ```
 
-# Menginstal library pendukung
-pip install -r requirements.txt
-```
+3. Create a virtual environment and install the dependencies:
 
----
+   ```bash
+   python -m venv venv
+   source venv/bin/activate        # Windows PowerShell: .\venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
 
-## 💻 Cara Menjalankan Program
+4. Run a script:
 
-Pastikan virtual environment Anda sudah aktif (`(venv)` muncul di awal baris terminal), lalu jalankan perintah berikut sesuai kebutuhan:
+   ```bash
+   python tooling.py   # PC health check with tool calling
+   python main.py      # describe a local image
+   python chat.py      # plain text chat
+   ```
 
-### A. Monitoring Kondisi PC (Tooling)
-Menjalankan asisten AI yang memeriksa performa sistem PC Anda secara real-time:
-```bash
-python tooling.py
-```
+## Context
 
-### B. Analisis Gambar (Multimodal)
-Mendeskripsikan gambar lokal dengan AI pelukis:
-```bash
-python main.py
-```
-*Program akan meminta input nama/path file gambar (contoh: `img-1.png`).*
-
-### C. Chatbot Sederhana
-Melakukan chat teks biasa ke model:
-```bash
-python chat.py
-```
-
----
-
-## 👤 Pembuat Proyek
-* **Nama**: Dimas Brotowali Hidayatullah (`dimxdev`)
-* **Email**: brotowalidimas@gmail.com
-* **GitHub**: [dimxdev](https://github.com/dimxdev)
-* **LinkedIn**: [dimxdev](https://linkedin.com/in/dimxdev)
-# Local-AI-Playground-with-Ollama
+A personal project for learning how to build custom Ollama models and use the Ollama Python library (text, images, and tool calling). The system prompts and sample messages are written in Indonesian.
